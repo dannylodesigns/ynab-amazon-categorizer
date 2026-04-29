@@ -1,0 +1,21 @@
+# Local config — contains YNAB API token, never commit
+config.local.md
+
+# Personal category rules — keep these local
+rules.md
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python (in case anyone adds helper scripts)
+__pycache__/
+*.pyc
+.venv/
+venv/
