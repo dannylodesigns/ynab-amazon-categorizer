@@ -12,7 +12,7 @@ A Claude skill that categorizes your pending Amazon credit-card transactions in 
 - Opens the Amazon transactions page in your own logged-in browser (it doesn't touch your password).
 - Cross-references each YNAB charge to the matching Amazon order.
 - Reads the order's actual items.
-- Proposes a category for each transaction using **your existing YNAB categories** - it never invents new ones or suggests adding them. If your budget already has the categories you want, the skill works within them. For mixed-category orders, builds a YNAB split with each item's share pro-rated by price.
+- Proposes a category for each transaction using **your existing YNAB categories first**. Only if nothing existing genuinely fits, and you agree, will it suggest creating a new one (which you'd add yourself in YNAB - the API doesn't allow programmatic category creation). For mixed-category orders, builds a YNAB split with each item's share pro-rated by price.
 - Shows you a dry-run table.
 - After your "yes apply", PATCHes everything in one bulk call - all marked approved, all with helpful memos.
 - Learns: any new item type you confirm gets remembered for next time.
@@ -89,7 +89,7 @@ This pushes the work into a 5-minute confirm-and-apply session driven by reading
 - **Order visibility limit.** If an order doesn't appear on Amazon's transactions page (older than the visible window), the skill will flag it for you to look up manually.
 - **No deletes.** The skill never deletes transactions. If YNAB has duplicates or wrongly-routed transfers, those need manual cleanup in YNAB's UI.
 - **You stay in control.** Dry-run is always shown before any change. Nothing is applied without your explicit confirmation in the chat.
-- **No category bloat.** The skill always picks from categories you already have. It will not propose creating new ones - that's your call in YNAB if you ever want it.
+- **Existing categories first, no bloat by default.** The skill always tries to fit items into categories you already have. Only after exhausting your existing options and getting your explicit OK will it suggest a new category - and you'd add that yourself in YNAB.
 
 ## Contributions
 

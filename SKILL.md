@@ -85,14 +85,21 @@ Confirmed mappings learned from past sessions. Format: `pattern → category-nam
 
 ## Step 6 — Propose categories
 
-**Hard rule: always pick from the user's existing categories.** Most users have well-established budgets and don't want this skill bloating them with new categories. Your job is to map items into what the user already has, not to redesign their budget.
+**Always try existing categories first.** Most users have established budgets they've tuned over time and don't want this skill bloating them with new categories. Your default mode is to map items into what the user already has.
 
 Walk these steps in order for each item:
 
 1. **Check `rules.md`** for a previously-confirmed pattern matching the item title. If found, use the mapped category from the user's current category list.
-2. **Find the best existing-category fit.** Match the item description against the user's available category names and pick the closest. For example, "Sunbeam heating pad" → look at the user's categories and propose whichever of "Home Essentials", "Medical", "Self Care", or similar is in their list. Use the user's actual category names — never invent one.
-3. **Stretch before flagging.** If the fit isn't perfect but a category is *reasonable*, propose it confidently. A "good-enough" existing category is almost always preferred over asking. Only flag when the choice is genuinely between two equally-plausible existing options, or when no existing category is even in the right ballpark.
-4. **When you do flag, present existing options.** Show the user the 2-3 closest categories they already have and ask them to pick. Phrase it like "I see X, Y, and Z in your budget - which one should I use for this?" **Do not propose creating a new category.** If the user wants a new category, that's their decision to make in the YNAB UI - the skill never suggests it.
+2. **Find the best existing-category fit.** Match the item description against the user's available category names and pick the closest. For example, "Sunbeam heating pad" → look at the user's categories and propose whichever of "Home Essentials", "Medical", "Self Care", or similar is in their list. Use the user's actual category names — never invent one at this stage.
+3. **Stretch before flagging.** If the fit isn't perfect but a category is *reasonable*, propose it confidently. A "good-enough" existing category is preferred over asking.
+4. **Flag with the user's closest existing options.** When no existing category is a good fit, present the user 2-3 closest existing categories from their budget and let them pick. Phrase it like "I see X, Y, and Z in your budget - which fits best for this?"
+5. **Last resort: suggest a new category, only with the user's agreement.** If the user looks at the closest existing options and says none of them fit, *then* you can suggest creating a new category. Propose both a name and which category group it should go into based on the user's existing groups. Note: **YNAB's public API does not support creating categories** - the user must add it themselves in YNAB's UI.
+
+   The flow when this happens:
+   - You: "None of your existing categories really fit {item}. Closest options are A, B, C. Want me to use one of those, or would you rather add a new category for this kind of thing? If you want a new one, I'd suggest naming it {Suggested Name} in your {Suggested Group} group - you'd need to create it in YNAB, then tell me when it's there and I'll re-fetch your categories and use it."
+   - If user picks an existing option, use it.
+   - If user creates a new category, refetch `/v1/budgets/{budget_id}/categories` and use the new category for this item (and add a rule for it in `rules.md`).
+   - **Never assume the user wants a new category.** Always present existing options first, and only suggest creating one if the user explicitly indicates none of the existing ones work.
 
 For multi-category orders, build a YNAB **split transaction**:
 - Each item's share = `(item_price / order_subtotal) × cc_charge`
@@ -153,7 +160,7 @@ Brief summary: "Applied N transactions. Added M new rules to rules.md." Note any
 - **Never log or share the YNAB API token.** It lives only in `config.local.md` (gitignored).
 - **Tax / shipping / gift-card / Rewards-points complexity:** the order subtotal is what items add up to. The CC charge may be lower (gift card or Rewards covered some) or higher (tax + shipping). Pro-rate splits by item share of the *subtotal*, then scale to the CC charge.
 - **Orders missing from the Amazon transactions page** are typically too old to display. Flag those for the user to look up manually rather than guessing.
-- **Never invent categories. Never suggest creating new ones.** The user's existing category list is fixed input - work within it. Stretch toward an imperfect-but-reasonable existing category before asking. When you must ask, present the closest 2-3 existing options and let the user pick. Adding new categories is the user's call alone, made in their YNAB UI - the skill stays out of that decision entirely.
+- **Default to existing categories. Suggest new ones only as a last resort, with the user's explicit agreement.** Existing categories are first-class input. Stretch toward an imperfect-but-reasonable existing category before asking. When you must ask, present the closest 2-3 existing options first. Only after the user has indicated nothing existing fits should you propose a new category - and YNAB's API doesn't support category creation, so the user has to add it themselves in YNAB's UI. Never assume the user wants a new category.
 - **Keep memos short and useful.** A short summary of what the order contained is what the user will see in YNAB later. "Garden hose fittings" beats both "Amazon" and the full Amazon listing title with brand and quantity.
 
 # When user feedback contradicts a stored rule
